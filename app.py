@@ -321,6 +321,10 @@ class ExampleAgent(AgentBase):
             route="/example"  # SWML endpoint path (matches AGENT_NAME default)
         )
 
+        # Pinned so every demo in the fleet answers on the same model.
+        # Unset would mean the platform chooses, which can differ per call.
+        self.set_params({"ai_model": "gpt-6-luna"})
+
         # Set up the agent's personality and tools
         self._setup_prompts()
         self._setup_functions()

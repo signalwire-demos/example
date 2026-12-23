@@ -1,4 +1,4 @@
-signalwire-sdk>=3.0.2
+signalwire-sdk>=3.18.4
 gunicorn>=23.0.0
 uvicorn>=0.34.2
 python-dotenv>=1.0.0

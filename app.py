@@ -303,6 +303,19 @@ def setup_swml_handler():
 # The agent class defines the AI personality, conversation flow, and tools (SWAIG
 # functions) that the agent can use.
 
+def spoken_result(response):
+    """A function result after which the model must answer in words.
+
+    Without it the model may call another function straight after a result,
+    and some models chain on with nobody speaking: greet, then echo or count
+    something the user never asked for. back_to_back_functions(False) sends
+    the next request with tool_choice "none", so every result is followed by
+    speech and the next function waits for the user. The platform keeps the
+    setting for the rest of the call.
+    """
+    return SwaigFunctionResult(response).back_to_back_functions(False)
+
+
 class ExampleAgent(AgentBase):
     """
     Example SignalWire AI Agent demonstrating all key patterns.
@@ -353,8 +366,8 @@ tool to demonstrate the feature. Explain what each tool does when you use it."""
 
 IMPORTANT: When a user first connects, immediately call greet_user to welcome them.
 - If they later tell you their name, call greet_user again with their name
-- If they want you to repeat something, use echo_message
-- If they want to count or track something, use increment_counter"""
+- Call echo_message only when the user has just asked you to repeat something, with their words
+- Call increment_counter only when the user has just asked to count or add to the counter, with the amount they said (1 if they didn't say one)"""
         )
 
         # Post-prompt for conversation summaries (sent to webhook if configured)
@@ -408,7 +421,7 @@ IMPORTANT: When a user first connects, immediately call greet_user to welcome th
             name = args.get("name", "friend")
 
             # Create the result with text for the AI to speak
-            result = SwaigFunctionResult(f"Hello {name}! Welcome to the SignalWire example agent!")
+            result = spoken_result(f"Hello {name}! Welcome to the SignalWire example agent!")
 
             # Send user event to frontend - this updates the UI
             result.swml_user_event({
@@ -445,7 +458,7 @@ IMPORTANT: When a user first connects, immediately call greet_user to welcome th
             """
             message = args.get("message", "")
 
-            result = SwaigFunctionResult(f"You said: {message}")
+            result = spoken_result(f"You said: {message}")
 
             # Send echo event to frontend
             result.swml_user_event({
@@ -504,7 +517,7 @@ IMPORTANT: When a user first connects, immediately call greet_user to welcome th
             else:
                 response = f"Counter increased by {amount}! The count is now {new_count}."
 
-            result = SwaigFunctionResult(response)
+            result = spoken_result(response)
 
             # IMPORTANT: Save the updated global_data
             result.update_global_data(global_data)
